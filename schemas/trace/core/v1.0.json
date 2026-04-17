@@ -1,0 +1,110 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://hypomnema.dev/schemas/trace/core/v1.0.json",
+ "title": "TRACE Core Base Schema",
+ "description": "Core base schema for TRACE (Translation Records with Annotated Context Encoding), an interoperable JSON Schema-based format for contextual translation records. This schema defines the minimum shared structural contract of TRACE Core. It standardizes core record fields and explicit extension points while leaving semantic validation, governed profiles, and platform-specific workflow state to reference tooling, curated datasets, and compatible extensions.",
+ "type": "object",
+ "required": [
+  "schema_version",
+  "source",
+  "target",
+  "source_lang",
+  "target_lang",
+  "has_markup",
+  "creation_info",
+  "status",
+  "context"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {
+   "type": "string",
+   "description": "The TRACE Core base schema version this record conforms to. Format: MAJOR.MINOR.",
+   "pattern": "^[0-9]+\\.[0-9]+$",
+   "examples": ["1.0", "1.1", "2.0"]
+  },
+  "source": {
+   "type": "string",
+   "description": "The source-language text exactly as it appears in the original context. No normalization or case-folding is applied.",
+   "minLength": 1
+  },
+  "target": {
+   "type": "string",
+   "description": "The translated text in the target language. One record per distinct translation. Multiple valid translations of the same source are represented as separate records differentiated by their context and metadata.",
+   "minLength": 1
+  },
+  "source_lang": {
+   "type": "string",
+   "description": "The language of the source string. Expected to be a valid BCP 47 tag. Semantic validation of language-tag correctness is delegated to tooling.",
+   "minLength": 2,
+   "examples": ["en-US", "fr-FR", "pt-BR", "zh-Hans-CN", "sr-Latn-RS"]
+  },
+  "target_lang": {
+   "type": "string",
+   "description": "The language of the target string. Expected to be a valid BCP 47 tag. Semantic validation, including any distinctness rules relative to source_lang, is delegated to tooling.",
+   "minLength": 2,
+   "examples": ["fr-FR", "de-DE", "ja-JP", "en-GB"]
+  },
+  "has_markup": {
+   "type": "boolean",
+   "description": "Whether source and/or target contain inline markup, placeholders, interpolation tokens, or other embedded non-natural-language content. Detailed markup semantics, when needed, belong in domain context or extensions."
+  },
+  "creation_info": {
+   "type": "object",
+   "description": "Required container for metadata about how the record was created. TRACE Core standardizes the existence of this container but does not mandate a universal internal creation model.",
+   "additionalProperties": true
+  },
+  "review_info": {
+   "type": "object",
+   "description": "Optional container for review-related metadata. Present when the record carries review information. TRACE Core standardizes the existence of this container but does not mandate a universal internal review model.",
+   "additionalProperties": true
+  },
+  "status": {
+   "type": "string",
+   "description": "Portable record-level lifecycle status. This field describes the current validity of the record itself, not platform workflow state.",
+   "enum": ["active", "outdated"]
+  },
+  "notes": {
+   "type": "string",
+   "description": "Optional escape-hatch annotation for information that no existing structured field can yet express.",
+   "minLength": 1
+  },
+  "context": {
+   "type": "object",
+   "description": "Container for linguistic and domain-specific metadata. TRACE Core requires 'context_name', 'context_version', and 'context_schema_id'. The context_schema_id is the authoritative URI identifying the schema that governs this context payload. Compatible tooling should resolve that schema and validate that its declared identity matches the record's context_name and context_version.",
+   "required": ["context_name", "context_version", "context_schema_id"],
+   "properties": {
+    "context_name": {
+     "type": "string",
+     "description": "Human-readable identifier of the context schema line this record uses.",
+     "minLength": 1,
+     "examples": ["software-ui", "legal", "marketing", "medical", "documentation"]
+    },
+    "context_version": {
+     "type": "string",
+     "description": "Version of the context schema line this record uses. Format: MAJOR.MINOR.",
+     "pattern": "^[0-9]+\\.[0-9]+$",
+     "examples": ["1.0", "1.3", "2.1"]
+    },
+    "context_schema_id": {
+     "type": "string",
+     "format": "uri",
+     "description": "Canonical URI identifying the schema that governs this context payload. Expected to equal the $id of the resolved context schema.",
+     "examples": [
+      "https://trace.dev/schemas/context/software-ui/v1.0.json",
+      "https://example.org/schemas/trace/context/legal/v1.2.json"
+     ]
+    }
+   },
+   "additionalProperties": true
+  },
+  "extensions": {
+   "type": "object",
+   "description": "Optional container for namespaced non-core extensions. This is the top-level extension point for profile-specific, platform-specific, enterprise-specific, or experimental metadata that does not belong in the TRACE Core semantic contract.",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": true
+   }
+  }
+ }
+}

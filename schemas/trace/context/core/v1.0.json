@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://hypomnema.dev/schemas/trace/context/core/v1.0.json",
+ "title": "TRACE Context Schema Meta-Schema",
+ "description": "Meta-schema for TRACE-compatible context schema documents. A TRACE Context schema defines the structure of the 'context' payload carried by a TRACE record. This meta-schema defines the minimum requirements a schema document must satisfy to be considered a TRACE-compatible context schema.",
+ "type": "object",
+ "required": ["$schema", "$id", "title", "type", "required", "properties"],
+ "properties": {
+  "$schema": {
+   "type": "string",
+   "format": "uri",
+   "description": "The JSON Schema dialect URI used by this context schema document."
+  },
+  "$id": {
+   "type": "string",
+   "format": "uri",
+   "description": "Canonical URI identifying this context schema document. TRACE records using this schema should set context.context_schema_id to this value."
+  },
+  "title": {
+   "type": "string",
+   "minLength": 1,
+   "description": "Human-readable title of the context schema."
+  },
+  "description": {
+   "type": "string",
+   "description": "Optional human-readable description of the context schema."
+  },
+  "type": {
+   "const": "object",
+   "description": "TRACE context schemas must validate object payloads."
+  },
+  "required": {
+   "type": "array",
+   "description": "Required properties of the context payload. TRACE-compatible context schemas must require at least context_name and context_version.",
+   "allOf": [
+    {
+     "contains": {
+      "const": "context_name"
+     }
+    },
+    {
+     "contains": {
+      "const": "context_version"
+     }
+    }
+   ],
+   "items": {
+    "type": "string"
+   },
+   "uniqueItems": true
+  },
+  "properties": {
+   "type": "object",
+   "description": "Property definitions for the context payload. Must define context_name and context_version.",
+   "required": ["context_name", "context_version"],
+   "properties": {
+    "context_name": {
+     "type": "object",
+     "description": "Schema definition for the context_name field. Official or strongly typed schemas are encouraged to pin this with const."
+    },
+    "context_version": {
+     "type": "object",
+     "description": "Schema definition for the context_version field. Official or strongly typed schemas are encouraged to pin this with const."
+    }
+   },
+   "additionalProperties": true
+  },
+  "additionalProperties": {
+   "description": "Whether additional fields are allowed in the context payload. May be used or omitted according to the schema author's needs."
+  }
+ },
+ "additionalProperties": true
+}
